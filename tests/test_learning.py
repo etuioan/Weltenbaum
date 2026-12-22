@@ -4,6 +4,7 @@ import pytest
 from scripted_model import ScriptedModel
 
 from weltenbaum.harness.learning import MAX_LESSONS, reflect
+from weltenbaum.harness.llm import Message
 from weltenbaum.harness.store import Lesson, Note
 
 NOTES = [Note(4, "always", "test first", 0, 0), Note(7, "never", "guess", 0, 0)]
@@ -26,6 +27,14 @@ def test_unusable_reply_teaches_nothing(reply):
     reflection = reflect_on(reply)
     assert reflection.lessons == []
     assert reflection.effects == {4: None, 7: None}
+
+
+def test_instructions_of_the_solving_loop_are_replaced():
+    model = ScriptedModel("{}")
+    messages = [Message("system", "Only commands."), Message("user", "Do it."), Message("assistant", "SUBMIT")]
+    reflect(model, messages, "", [], solved=True, feedback="")
+    assert [message.role for message in model.seen] == ["system", "user", "assistant", "user"]
+    assert "Only commands." not in model.seen[0].content
 
 
 def test_test_result_overrules_what_the_model_claims():

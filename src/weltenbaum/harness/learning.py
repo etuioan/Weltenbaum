@@ -10,6 +10,8 @@ MAX_LESSONS = 3
 MAX_FIELD_CHARS = 500
 MAX_FEEDBACK_CHARS = 8_000
 
+_SYSTEM_PROMPT = "You look back at a finished programming task and note what is worth remembering."
+
 _PROMPT = """\
 The task is over, don't run any more commands. {outcome}
 
@@ -53,7 +55,9 @@ def reflect(
         project=project,
         max_lessons=MAX_LESSONS,
     )
-    completion = model.complete([*messages, Message("user", prompt)])
+    # The system prompt of the solving loop only allows commands and SUBMIT.
+    transcript = [message for message in messages if message.role != "system"]
+    completion = model.complete([Message("system", _SYSTEM_PROMPT), *transcript, Message("user", prompt)])
     reply = _parse(completion.text)
     return Reflection(_lessons(reply), _effects(reply, loaded, solved), completion)
 
