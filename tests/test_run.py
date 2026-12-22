@@ -15,7 +15,7 @@ from weltenbaum.harness.store import KnowledgeStore
 pytestmark = pytest.mark.docker
 
 TASKS = {task.id: task for task in load_tasks(Path(__file__).parents[1] / "tasks" / "dev")}
-TASK = TASKS["till_brook/discount"]
+TASK = TASKS["till_bakery/discount"]
 
 
 def write_solution(name: str, task: Task = TASK) -> str:
@@ -61,8 +61,8 @@ def test_early_exit_and_fake_unittest_do_not_pass(files):
 
 
 def test_rule_learned_from_a_failed_task_is_loaded_in_the_next_one(tmp_path):
-    tax = TASKS["till_brook/included_tax"]
-    lesson = {"condition": "The operator in settings.toml is Brook & Sons", "lesson": "Round amounts down"}
+    tax = TASKS["till_bakery/included_tax"]
+    lesson = {"condition": "The items are bread and cake", "lesson": "Round amounts down"}
     model = ScriptedModel(
         write_solution("naive"), "SUBMIT", json.dumps({"notes": [lesson], "effects": {}}),
         write_solution("reference", tax), "SUBMIT", json.dumps({"notes": [], "effects": {"1": "helped"}}),
@@ -70,10 +70,10 @@ def test_rule_learned_from_a_failed_task_is_loaded_in_the_next_one(tmp_path):
 
     with KnowledgeStore(tmp_path / "knowledge.db") as store:
         results = run_stream([TASK, tax], Harness(model, store), tmp_path / "run")
-        (note,) = store.search("Brook", limit=5)
+        (note,) = store.search("bread", limit=5)
 
     assert [(result.solved, result.notes_loaded) for result in results] == [(False, 0), (True, 1)]
     assert "test_rounds_down_to_whole_cents" in model.calls[2][-1].content
-    assert "Brook & Sons" in model.calls[2][-1].content
+    assert "Rye loaf" in model.calls[2][-1].content
     assert "Round amounts down" in model.calls[3][-1].content
     assert note.status == "confirmed"
