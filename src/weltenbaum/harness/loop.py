@@ -18,7 +18,10 @@ lasts for one command. There is no internet access.
 
 When the task is done, reply with the single word SUBMIT and no code block. You can submit once."""
 
-FORMAT_REMINDER = "Reply with exactly one bash code block, or with the single word SUBMIT."
+FORMAT_REMINDER = (
+    "Nothing was run, your reply had {count} bash code blocks. Reply with exactly one, "
+    "you get its output before the next one. To hand in, reply with only the word SUBMIT."
+)
 
 _BASH_BLOCK = re.compile(r"^```bash[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 
@@ -56,7 +59,7 @@ def solve(statement: str, model: LanguageModel, sandbox: Sandbox, limits: Limits
             result = sandbox.run(commands[0], limits.command_timeout)
             answer = _describe(result, limits)
         else:
-            answer = FORMAT_REMINDER
+            answer = FORMAT_REMINDER.format(count=len(commands))
         attempt.messages.append(Message("user", answer))
     return attempt
 

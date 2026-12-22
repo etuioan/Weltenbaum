@@ -1,6 +1,6 @@
 from scripted_model import ScriptedModel, bash
 
-from weltenbaum.harness.loop import FORMAT_REMINDER, Limits, solve
+from weltenbaum.harness.loop import Limits, solve
 from weltenbaum.harness.sandbox import TIMEOUT_EXIT_CODE, CommandResult
 
 
@@ -42,7 +42,8 @@ def test_unclear_replies_run_nothing_but_cost_a_step():
 
     assert sandbox.commands == []
     assert attempt.steps == 3
-    assert [message.content for message in attempt.messages].count(FORMAT_REMINDER) == 2
+    assert "had 0 bash code blocks" in attempt.messages[3].content
+    assert "had 2 bash code blocks" in attempt.messages[5].content
 
 
 def test_model_is_told_about_timeouts_and_left_out_output():
