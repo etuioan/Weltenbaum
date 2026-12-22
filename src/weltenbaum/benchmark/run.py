@@ -19,8 +19,9 @@ class TaskResult:
     input_tokens: int
     output_tokens: int
     notes_loaded: int
-    learning_input_tokens: int
-    learning_output_tokens: int
+    recognized_context: int | None
+    memory_input_tokens: int
+    memory_output_tokens: int
 
 
 def run_stream(tasks: list[Task], harness: Harness, output_dir: Path) -> list[TaskResult]:
@@ -33,6 +34,7 @@ def run_stream(tasks: list[Task], harness: Harness, output_dir: Path) -> list[Ta
         solved = verdict is not None and verdict.passed
         feedback = verdict.feedback if verdict else "The step limit was reached before you submitted."
         learning = harness.learn(run, solved, feedback)
+        memory_calls = [call for call in (run.recognition, learning) if call]
         result = TaskResult(
             task_id=task.id,
             context=task.context,
@@ -43,8 +45,9 @@ def run_stream(tasks: list[Task], harness: Harness, output_dir: Path) -> list[Ta
             input_tokens=attempt.input_tokens,
             output_tokens=attempt.output_tokens,
             notes_loaded=len(run.notes),
-            learning_input_tokens=learning.input_tokens,
-            learning_output_tokens=learning.output_tokens,
+            recognized_context=run.context_id,
+            memory_input_tokens=sum(call.input_tokens for call in memory_calls),
+            memory_output_tokens=sum(call.output_tokens for call in memory_calls),
         )
         results.append(result)
         _append_line(output_dir / "results.jsonl", asdict(result))
@@ -54,6 +57,8 @@ def run_stream(tasks: list[Task], harness: Harness, output_dir: Path) -> list[Ta
                 "task_id": task.id,
                 "messages": [asdict(message) for message in attempt.messages],
                 "feedback": feedback,
+                "recognition": run.recognition.text if run.recognition else None,
+                "learning": learning.text if learning else None,
             },
         )
     return results

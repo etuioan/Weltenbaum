@@ -1,9 +1,9 @@
-import json
 import logging
 from dataclasses import dataclass
 
 from .llm import Completion, LanguageModel, Message
 from .loop import shorten
+from .replies import parse_json_object
 from .store import Effect, Lesson, Note
 
 MAX_LESSONS = 3
@@ -19,15 +19,17 @@ These were the project files before you started:
 
 {project}
 
-Write down what helps with later tasks. Only write what you learned from this task and what the \
-project files don't already say. At most {max_lessons} notes, none is fine. Don't repeat notes you were given.
+Write down what helps with later tasks. If a test expected another value than your code returned, the \
+project follows a rule that is not written down anywhere. Work out that rule and note it. Leave out what the \
+project files already say and don't repeat notes you were given. At most {max_lessons} notes, none is fine.
 
 For every note you were given and that made a difference, say whether it helped or misled you.
 
-Reply with this JSON and nothing else:
+Reply with JSON and nothing else, for example:
 
-{{"notes": [{{"condition": "when this applies and which signs in the project show it", "lesson": "what to do"}}], \
-"effects": {{"<number of the given note>": "helped" or "misled"}}}}"""
+{{"notes": [{{"condition": "...", "lesson": "..."}}], "effects": {{"3": "helped", "5": "misled"}}}}
+
+The condition says when the note applies and which signs in the project show it. The lesson says what to do."""
 
 log = logging.getLogger(__name__)
 
@@ -54,17 +56,11 @@ def reflect(
         max_lessons=MAX_LESSONS,
     )
     completion = model.complete([*messages, Message("user", prompt)])
-    reply = _parse(completion.text)
-    return Reflection(_lessons(reply), _effects(reply, loaded, solved), completion)
-
-
-def _parse(text: str) -> dict[str, object]:
-    try:
-        reply = json.loads(text[text.find("{") : text.rfind("}") + 1])
-    except json.JSONDecodeError:
+    reply = parse_json_object(completion.text)
+    if reply is None:
         log.warning("Nothing learned, the reply was not valid JSON")
-        return {}
-    return reply
+        reply = {}
+    return Reflection(_lessons(reply), _effects(reply, loaded, solved), completion)
 
 
 def _lessons(reply: dict[str, object]) -> list[Lesson]:

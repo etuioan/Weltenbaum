@@ -19,8 +19,13 @@ CREATE TABLE IF NOT EXISTS episodes (
     solved INTEGER NOT NULL,
     feedback TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS contexts (
+    id INTEGER PRIMARY KEY,
+    description TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS notes (
     id INTEGER PRIMARY KEY,
+    context_id INTEGER REFERENCES contexts(id),
     learned_in INTEGER NOT NULL REFERENCES episodes(id),
     condition TEXT NOT NULL,
     lesson TEXT NOT NULL
@@ -34,20 +39,27 @@ CREATE TABLE IF NOT EXISTS note_uses (
 CREATE VIRTUAL TABLE IF NOT EXISTS note_index USING fts5(condition, lesson, tokenize = 'porter unicode61');
 """
 
-_SEARCH = """
+_SELECT_NOTES = """
 SELECT notes.id, notes.condition, notes.lesson,
     (SELECT count(*) FROM note_uses WHERE note_id = notes.id AND effect = 'helped') AS helped,
     (SELECT count(*) FROM note_uses WHERE note_id = notes.id AND effect = 'misled') AS misled
-FROM note_index JOIN notes ON notes.id = note_index.rowid
-WHERE note_index MATCH ?
-ORDER BY bm25(note_index), notes.id
+FROM notes LEFT JOIN (SELECT rowid, rank FROM note_index WHERE note_index MATCH ?) AS hits
+    ON hits.rowid = notes.id
 """
+_SEARCH = _SELECT_NOTES + "WHERE hits.rank IS NOT NULL ORDER BY hits.rank, notes.id"
+_IN_CONTEXT = _SELECT_NOTES + "WHERE notes.context_id = ? ORDER BY hits.rank IS NULL, hits.rank, notes.id"
 
 
 @dataclass(frozen=True)
 class Lesson:
     condition: str
     text: str
+
+
+@dataclass(frozen=True)
+class Context:
+    id: int
+    description: str
 
 
 @dataclass(frozen=True)
@@ -88,14 +100,26 @@ class KnowledgeStore:
 
     def search(self, text: str, limit: int) -> list[Note]:
         """Returns the notes that share the most telling words with the text, best first."""
-        words = dict.fromkeys(re.findall(r"[^\W_]{3,}", text.casefold()))
-        if not words:
-            return []
-        query = " OR ".join(f'"{word}"' for word in words)
-        notes = [Note(*row) for row in self._connection.execute(_SEARCH, (query,))]
-        return [note for note in notes if note.status != "blocked"][:limit]
+        return self._select(_SEARCH, (_match_any_word(text),), limit)
 
-    def add(self, episode: Episode, loaded: dict[int, Effect | None], lessons: list[Lesson]) -> None:
+    def in_context(self, context_id: int, text: str, limit: int) -> list[Note]:
+        """Like search, but only in one context and notes without a shared word come last."""
+        return self._select(_IN_CONTEXT, (_match_any_word(text), context_id), limit)
+
+    def contexts(self) -> list[Context]:
+        return [Context(*row) for row in self._connection.execute("SELECT id, description FROM contexts")]
+
+    def add_context(self, description: str) -> int:
+        with self._connection as db:
+            return db.execute("INSERT INTO contexts (description) VALUES (?)", (description,)).lastrowid
+
+    def add(
+        self,
+        episode: Episode,
+        loaded: dict[int, Effect | None],
+        lessons: list[Lesson],
+        context_id: int | None = None,
+    ) -> None:
         """Saves a finished task with the notes it used and the lessons learned from it."""
         messages = json.dumps([asdict(message) for message in episode.messages], ensure_ascii=False)
         with self._connection as db:
@@ -110,10 +134,19 @@ class KnowledgeStore:
             )
             for lesson in lessons:
                 note_id = db.execute(
-                    "INSERT INTO notes (learned_in, condition, lesson) VALUES (?, ?, ?)",
-                    (episode_id, lesson.condition, lesson.text),
+                    "INSERT INTO notes (learned_in, context_id, condition, lesson) VALUES (?, ?, ?, ?)",
+                    (episode_id, context_id, lesson.condition, lesson.text),
                 ).lastrowid
                 db.execute(
                     "INSERT INTO note_index (rowid, condition, lesson) VALUES (?, ?, ?)",
                     (note_id, lesson.condition, lesson.text),
                 )
+
+    def _select(self, query: str, parameters: tuple[str | int, ...], limit: int) -> list[Note]:
+        notes = [Note(*row) for row in self._connection.execute(query, parameters)]
+        return [note for note in notes if note.status != "blocked"][:limit]
+
+
+def _match_any_word(text: str) -> str:
+    words = dict.fromkeys(re.findall(r"[^\W_]{3,}", text.casefold()))
+    return " OR ".join(f'"{word}"' for word in words) or '""'
