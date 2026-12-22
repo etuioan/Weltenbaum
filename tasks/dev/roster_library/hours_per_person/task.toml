@@ -1,0 +1,5 @@
+uses_rule = false
+statement = """
+Add `hours_per_person(shifts: list[Shift]) -> dict[str, int]` to `roster/shifts.py`.
+It adds up the hours of every person.
+"""

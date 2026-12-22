@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `price_per_piece_cents(pack_cents: int, pieces: int) -> int` to `till/pricing.py`.
+It returns the price of one piece of a pack.
+"""

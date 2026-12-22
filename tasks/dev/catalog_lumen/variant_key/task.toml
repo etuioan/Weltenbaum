@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `variant_key(product: Product) -> str` to `catalog/products.py`.
+It returns a key without spaces, built from the words of the name followed by the size.
+"""

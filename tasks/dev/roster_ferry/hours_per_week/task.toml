@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `hours_per_week(shifts: list[Shift]) -> dict[date, int]` to `roster/shifts.py`.
+It adds up the hours of all shifts per calendar week. The keys are the first days of the weeks.
+"""

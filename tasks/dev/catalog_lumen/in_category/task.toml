@@ -1,0 +1,5 @@
+uses_rule = false
+statement = """
+Add `in_category(products: list[Product], category: str) -> list[Product]` to `catalog/products.py`.
+It returns the products of that category in their original order. Upper and lower case don't matter.
+"""

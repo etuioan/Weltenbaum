@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `week_start(day: date) -> date` to `roster/shifts.py`.
+It returns the first day of the week that `day` belongs to.
+"""

@@ -1,0 +1,3 @@
+project = "catalog"
+rule = "Keys are upper case with underscores between the words."
+target = "catalog/products.py"

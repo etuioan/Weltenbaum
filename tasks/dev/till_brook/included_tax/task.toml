@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `included_tax_cents(gross_cents: int, tax_percent: int) -> int` to `till/pricing.py`.
+The gross price already contains the tax. The function returns how much of it is tax.
+"""

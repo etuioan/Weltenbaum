@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `with_service_charge_cents(subtotal: int, percent: int) -> int` to `till/pricing.py`.
+It returns the subtotal plus a service charge of `percent` percent.
+"""

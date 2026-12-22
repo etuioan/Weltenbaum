@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `discounted_cents(price_cents: int, percent: int) -> int` to `till/pricing.py`.
+It returns the price after a discount of `percent` percent.
+"""

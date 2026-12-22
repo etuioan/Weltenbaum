@@ -1,0 +1,3 @@
+project = "roster"
+rule = "The week starts on Saturday."
+target = "roster/shifts.py"

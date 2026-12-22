@@ -1,0 +1,5 @@
+uses_rule = true
+statement = """
+Add `in_same_week(first: Shift, second: Shift) -> bool` to `roster/shifts.py`.
+It tells whether both shifts are in the same calendar week.
+"""

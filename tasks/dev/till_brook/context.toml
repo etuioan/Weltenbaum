@@ -1,0 +1,3 @@
+project = "till"
+rule = "Amounts that are not whole cents are rounded down."
+target = "till/pricing.py"
