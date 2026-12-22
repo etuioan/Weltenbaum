@@ -66,10 +66,10 @@ def _describe(result: CommandResult, limits: Limits) -> str:
         status = f"Stopped after {limits.command_timeout} seconds."
     else:
         status = f"Exit code {result.exit_code}."
-    return f"{status}\n{_shorten(result.output, limits.max_output_chars)}"
+    return f"{status}\n{shorten(result.output, limits.max_output_chars)}"
 
 
-def _shorten(text: str, limit: int) -> str:
+def shorten(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     half = limit // 2

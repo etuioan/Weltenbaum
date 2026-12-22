@@ -2,7 +2,7 @@
 
 A harness around a language model. The model stays fixed and can be swapped, everything learned is meant to live in the harness.
 
-So far it has no memory. It gives a task to the model, runs the model's commands in a sandbox and checks the result with hidden tests.
+It gives a task to the model, runs the model's commands in a sandbox and checks the result with hidden tests. After each task the model writes down short notes. They go into a SQLite file, and the next task gets the ones that match best in a plain text search. Without a `KnowledgeStore` the harness has no memory, that is the baseline.
 
 - `src/weltenbaum/harness/` is the harness
 - `src/weltenbaum/benchmark/` loads tasks, grades them and writes results
