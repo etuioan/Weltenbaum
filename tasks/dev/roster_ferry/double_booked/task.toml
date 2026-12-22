@@ -1,0 +1,5 @@
+uses_rule = false
+statement = """
+Add `double_booked(shifts: list[Shift]) -> set[str]` to `roster/shifts.py`.
+It returns the people who have more than one shift on the same day.
+"""

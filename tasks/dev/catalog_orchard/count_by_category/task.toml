@@ -1,0 +1,5 @@
+uses_rule = false
+statement = """
+Add `count_by_category(products: list[Product]) -> dict[str, int]` to `catalog/products.py`.
+It returns how many products each category has.
+"""

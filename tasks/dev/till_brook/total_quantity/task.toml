@@ -1,0 +1,5 @@
+uses_rule = false
+statement = """
+Add `total_quantity(lines: list[Line]) -> int` to `till/pricing.py`.
+It returns how many pieces are on all lines together. It returns 0 without lines.
+"""

@@ -1,0 +1,5 @@
+uses_rule = false
+statement = """
+Add `merge_lines(lines: list[Line]) -> list[Line]` to `till/pricing.py`.
+Lines with the same item become one line with the added quantity. The items keep the order in which they first appear.
+"""
