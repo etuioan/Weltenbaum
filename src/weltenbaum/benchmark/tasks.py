@@ -49,7 +49,7 @@ def _load_task(task_dir: Path, context_dir: Path) -> Task:
         rule=context["rule"] if task["uses_rule"] else None,
         statement=task["statement"].strip(),
         target=context["target"],
-        files=read_tree(context_dir / "project"),
+        files=read_tree(context_dir / "project") | read_tree(task_dir / "project"),
         hidden_test=(task_dir / "hidden_test.py").read_bytes(),
         solutions={path.stem: path.read_text() for path in sorted((task_dir / "solutions").glob("*.py"))},
     )

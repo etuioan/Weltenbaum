@@ -1,2 +1,1 @@
-operator = "Ferry Line 9"
-max_hours_per_shift = 12
+max_hours_per_shift = 10
